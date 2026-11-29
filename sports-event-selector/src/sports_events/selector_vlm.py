@@ -86,6 +86,7 @@ def build(args):
                 raise ValueError('Window skips delta-filtered frames')
             target = choose_target(chosen, targets)
             row = {'id': f"{clip['id']}_{i:03d}", 'clip_id': clip['id'], 'video_id': video,
+                   'input_recipe':clip.get('input_recipe','original_frames'),
                    'split': split, 'center_seconds': result['center_timestamps_seconds'][i],
                    'players': players, 'frames': [], 'target_id': target['id'] if target else None,
                    'output': target['event'] if target else None,
@@ -95,7 +96,8 @@ def build(args):
                 rel = f"assets/frames/{video}/{f['source_frame']:010d}.jpg"
                 row['frames'].append({'path': stage(directory/f['image'],rel),
                     'source_frame':f['source_frame'],'filtered_index_global':f['filtered_index_global'],
-                    'timestamp':f['broadcast_timestamp']})
+                    'timestamp':f['broadcast_timestamp'],
+                    **({'box_context':f['box_context']} if 'box_context' in f else {})})
             examples.append(row); counts[split+'_windows'] += 1
             counts[split+('_matched' if target else '_unmatched')] += 1
         print(f"{clip['id']}: {len(result['event_sequences'])} windows", flush=True)
@@ -103,6 +105,7 @@ def build(args):
     write_json(output/'truths.json', list(truths.values()))
     write_json(output/'assets.json', assets)
     report = {'counts':dict(counts), 'checkpoint_sha256':sha(args.checkpoint),
+              'input_recipe':state.get('input_recipe','original_frames'),
               'labels_sha256':sha(args.labels),'excluded_labels':sorted(excluded),
               'scope':'Existing pilot clips, not full matches. Training predictions are in-sample.',
               'matching':'Nearest original midpoint inside predicted window; target never enters input.',
@@ -118,6 +121,8 @@ def build(args):
 
 def input_parts(e, prefix, context=None):
     parts = [{'text':PROMPT+f" Predicted center: {e['center_seconds']:.3f} seconds."}]
+    if e.get('input_recipe')=='anonymous_tracking_boxes_v1':
+        parts.append({'text':'Event images contain automatic bounding boxes. Green boxes are detections; yellow boxes are uncertain motion candidates, not confirmed balls. Track IDs are anonymous and local to this clip, not player names. A ~ suffix means a held box. Frames during camera motion or uncertain camera state may have no boxes. Absence of a box does not mean absence of action. Match the reviewed reference appearances only when supported; otherwise name must be unknown.'})
     if context is not None:
         from .broadcast_context import CONTEXT_INSTRUCTION
         parts.append({'text':CONTEXT_INSTRUCTION+'\nBroadcast context: '+json.dumps(context)})

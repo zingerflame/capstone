@@ -1,5 +1,8 @@
 # Sports Event Selector
 
+**Boxed-frame training:** [retrain the recall-focused 20-frame selector and export
+Vertex tuning JSONL](docs/boxed-training.md) with anonymous tracking overlays.
+
 A local research repository for learning to select 2–3-frame sports-event proposals from broadcast video. It includes sequential video acquisition, frame-delta sampling, scoreboard crops, VLM taxonomy generation and annotation, PyTorch training, overlap voting, inference, evaluation, and an incremental frame-feed API.
 
 **TenniSet ground-truth import:** see [exact-frame conversion and training](docs/tenniset-ground-truth.md).

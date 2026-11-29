@@ -88,9 +88,9 @@ def stable_segments(rows, fps, minimum_seconds):
     return result
 
 
-def scan(video, start, end, config):
+def scan(video, start, end, config, verified_start_jpeg=None):
     rows=[]; previous=None; transforms=deque(); fps=None
-    for meta,image in video_frames(video,start,end):
+    for meta,image in video_frames(video,start,end,verified_start_jpeg=verified_start_jpeg):
         fps=meta['source_fps']; h,w=image.shape[:2]
         gray=cv2.cvtColor(cv2.resize(image,(config.width,round(h*config.width/w))),cv2.COLOR_BGR2GRAY)
         if previous is None: motion={'status':'unknown','reason':'first_frame'}
@@ -294,7 +294,7 @@ class ScoreGate:
         return 'pending'
 
 
-def run(video,output,start=0,end=None,config=None,detector_weights='data/pretrained/object_detection_yolox_2022nov.onnx',appearance_weights='data/pretrained/osnet_x0_25_msmt17.pth'):
+def run(video,output,start=0,end=None,config=None,detector_weights='data/pretrained/object_detection_yolox_2022nov.onnx',appearance_weights='data/pretrained/osnet_x0_25_msmt17.pth',verified_start_jpeg=None):
     import torch
     config=config or TrackingConfig();output=Path(output)
     if output.exists() and any(output.iterdir()):raise ValueError('Use a new tracking output directory')
@@ -302,13 +302,13 @@ def run(video,output,start=0,end=None,config=None,detector_weights='data/pretrai
     if config.detect_every<1:raise ValueError('detect_every must be positive')
     pixel_box(config.scoreboard,640,360)
     torch.set_num_threads(4);cv2.setNumThreads(4);started=time.monotonic();source_sha=sha(video)
-    frames,segments=scan(video,start,end,config);fps=frames[0]['source_fps']
+    frames,segments=scan(video,start,end,config,verified_start_jpeg);fps=frames[0]['source_fps']
     detector=Detector(detector_weights,config.confidence);appearance=Appearance(appearance_weights)
     tracker=Tracker(round(fps*config.max_track_gap_seconds));previous=None;last_segment=None;active=[];last_detection=-10000
     writer=None;detections_count=0;score_candidates=[];score_gate=ScoreGate(round(fps*3),settle_frames=max(3,round(fps*.4)))
     try:
         with (output/'frames.jsonl').open('w',encoding='utf-8') as manifest:
-            for meta,image in video_frames(video,start,end):
+            for meta,image in video_frames(video,start,end,verified_start_jpeg=verified_start_jpeg):
                 row=frames[meta['source_frame']-start];h,w=image.shape[:2];gray=cv2.cvtColor(image,cv2.COLOR_BGR2GRAY)
                 if meta['decoded_sha256']!=row['decoded_sha256']:raise ValueError('Decode differs between passes')
                 if writer is None:
@@ -366,6 +366,7 @@ def run(video,output,start=0,end=None,config=None,detector_weights='data/pretrai
             'camera_states':dict(Counter(r['camera']['status'] for r in frames)), 'segments':segments,
             'detector_calls':detections_count,'tracks':len(tracks),'appearance_links':len(links),
             'elapsed_seconds':time.monotonic()-started,'vlm_calls':0,
+            'decode_verification': {'method':'trusted_sequential_jpeg_byte_equality','reference_sha256':sha(verified_start_jpeg)} if verified_start_jpeg else {'method':'sequential_from_zero'},
             'models':{'detector':'YOLOX-S COCO OpenCV ONNX','detector_sha256':sha(detector_weights),
                       'appearance':'OSNet x0.25 MSMT17 person-ReID + HSV','appearance_sha256':sha(appearance_weights)},
             'limitations':['Camera stability is threshold-based, not guaranteed zero motion.',

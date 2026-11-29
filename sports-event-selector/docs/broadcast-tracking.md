@@ -1,5 +1,9 @@
 # Broadcast tracking, player context and score context
 
+For the subsequent selector retraining experiment and boxed-image VLM dataset,
+see [boxed-frame training](boxed-training.md). The description below documents
+the initial tracking/context pilot, before that retraining experiment.
+
 The new stage reads **original, unfiltered video** before the existing delta filter.
 It does not replace the event selector or retrain either Gemini model. Person IDs
 and observed scores are now optional, explicit inputs to both inference stages.
