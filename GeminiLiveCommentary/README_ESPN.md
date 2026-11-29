@@ -1,5 +1,9 @@
 # ESPN Match Data Mode (`LiveMainESPN.py`)
 
+For DL-selected video timestamps routed through ESPN facts to the final LLM,
+see [DL timestamp integration](README_DL_ESPN.md). Its causal retrieval function
+is also used by the UI's timestamp lookup.
+
 `LiveMainESPN.py` is a copy of `LiveMain.py` with a second way to produce commentary: instead of sending video frames to Gemini, it reads live game data from ESPN and only asks Gemini to comment when something actually happens. It works for soccer, basketball, American football, baseball, hockey, rugby, golf, tennis, MMA, motor racing and more. `LiveMain.py` itself is unchanged.
 
 ## Key features
