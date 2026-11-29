@@ -52,7 +52,7 @@ wallclock alignment; see `GeminiLiveCommentary/espn_timestamp_bridge.py`.
 ## Credentials and models
 
 - Replay and cached ESPN retrieval need no credentials.
-- Speech uses `GEMINI_API_KEY`, read privately from the environment or the ignored
+- Speech prefers `GEMINI_TTS_API_KEY`, falling back to `GEMINI_API_KEY`, read privately from the environment or the ignored
   `GeminiLiveCommentary/.env`. It uses Gemini's API, not the operating system voice.
 - Fresh tuned VLM/LLM calls use Vertex application-default credentials and the
   project in Model settings. Configure with `gcloud auth application-default login`.
@@ -99,3 +99,7 @@ No successful live speech output is claimed from that attempt.
 The running launcher was also tested through its actual Gradio callbacks:
 60 gallery images, three recorded events/commentary lines, and the expected
 four-play NBA context with a 3–0 score. These checks used no paid generation.
+The separately configured TTS key was also tested and returned HTTP 403,
+"Permission denied on the service," including on a read-only model-access check.
+Commentary retains its original key. Credentials are stored only in the ignored
+local `.env`; no key is included in this branch.

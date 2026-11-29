@@ -16,11 +16,11 @@ DEFAULT_MODEL = 'gemini-3.8-flash-tts'
 _LOCK = threading.Lock()
 
 
-def request_json(model, payload):
+def request_json(model, payload, key_env='GEMINI_API_KEY'):
     if not re.fullmatch(r'gemini-[a-zA-Z0-9._-]+', model):
         raise ValueError('Use a Gemini API model ID')
-    key = os.environ.get('GEMINI_API_KEY')
-    if not key: raise ValueError('Set GEMINI_API_KEY locally before making a paid call')
+    key = os.environ.get(key_env) or os.environ.get('GEMINI_API_KEY')
+    if not key: raise ValueError('Configure a Gemini API key locally before making a paid call')
     request = urllib.request.Request(
         f'https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent',
         data=json.dumps(payload).encode(),
@@ -58,7 +58,11 @@ def audio_wav(response):
     return output.getvalue()
 
 
-def speak(text, output, model=DEFAULT_MODEL, voice='Kore', transport=request_json):
+def request_speech(model, payload):
+    return request_json(model, payload, key_env='GEMINI_TTS_API_KEY')
+
+
+def speak(text, output, model=DEFAULT_MODEL, voice='Kore', transport=request_speech):
     text = text.strip()
     if not text or len(text)>4000: raise ValueError('Speech must contain 1–4,000 characters')
     if voice not in ('Kore','Puck','Aoede','Charon'): raise ValueError('Unsupported demo voice')

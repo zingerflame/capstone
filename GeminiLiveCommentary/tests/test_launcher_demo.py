@@ -21,6 +21,20 @@ def test_pcm_conversion_and_complete_wav():
     with pytest.raises(ValueError,match='incomplete'): audio_wav({'candidates':[]})
 
 
+def test_tts_key_does_not_replace_commentary_key(monkeypatch):
+    import gemini_speech
+    monkeypatch.setenv('GEMINI_API_KEY','test-commentary')
+    monkeypatch.setenv('GEMINI_TTS_API_KEY','test-speech')
+    seen=[]
+    def fake_open(request,timeout):
+        seen.append(request.get_header('X-goog-api-key'))
+        return io.BytesIO(b'{}')
+    monkeypatch.setattr(gemini_speech.urllib.request,'urlopen',fake_open)
+    gemini_speech.request_speech('gemini-test',{})
+    gemini_speech.request_json('gemini-test',{})
+    assert seen==['test-speech','test-commentary']
+
+
 def test_speech_cache_and_tamper_detection(tmp_path):
     calls=[]
     def transport(model,payload):
