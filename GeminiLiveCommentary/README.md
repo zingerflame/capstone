@@ -1,5 +1,8 @@
 # Gemini Live Commentary
 
+**Combined launcher demo:** see [DEMO.md](../DEMO.md) and run `../launch-demo.ps1`
+for the unchanged DL pilot, ESPN timestamp lookup, and Gemini speech playback.
+
 Real-time AI sports commentary generated from video, powered by Google's Gemini API and served through a Gradio UI.
 
 ## What's in this repo
