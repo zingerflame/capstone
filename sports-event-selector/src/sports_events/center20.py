@@ -158,6 +158,8 @@ def truth_centers(directory,clip,source):
 
 
 def predict(model,state,features,clip):
+    if state.get('input_recipe', 'original_frames') != clip.get('input_recipe', 'original_frames'):
+        raise ValueError('Checkpoint input recipe differs from clip preprocessing')
     frames=clip['frames']
     if any('filtered_index_global' not in f for f in frames) or any(
         b['filtered_index_global']!=a['filtered_index_global']+1 for a,b in zip(frames,frames[1:])):
@@ -179,6 +181,9 @@ def train(dataset,output,weights,cache,epochs=20,seed=17,source='data/tenniset_d
     if output.exists() and any(output.iterdir()):raise ValueError('Use a new output directory')
     torch.manual_seed(seed);np.random.seed(seed);random.seed(seed)
     records=discover(dataset);rows={r['id']:r for r in read_json(source)}
+    recipes={c.get('input_recipe','original_frames') for _,c,_ in records}
+    if len(recipes)!=1:raise ValueError('Mixed input preprocessing recipes')
+    input_recipe=next(iter(recipes))
     if {c['split'] for _,c,_ in records}!={'train','val','test'}:raise ValueError('Require three match-separated splits')
     encoder=load_encoder(weights);prepared=[];snapshot=[]
     for directory,clip,_ in records:
@@ -188,7 +193,7 @@ def train(dataset,output,weights,cache,epochs=20,seed=17,source='data/tenniset_d
         if clip['split']!='test':prepared.append((clip,truth,extract_features(directory,clip,encoder,cache)))
     training=[r for r in prepared if r[0]['split']=='train'];validation=[r for r in prepared if r[0]['split']=='val']
     rate=sum(len(t) for _,t,_ in training)/sum(len(f) for _,_,f in training)
-    write_json(output/'protocol.json',{'output_mode':'center20','seed':seed,'epochs':epochs,
+    write_json(output/'protocol.json',{'output_mode':'center20','seed':seed,'epochs':epochs,'input_recipe':input_recipe,
         'truth':'original human interval midpoint projected continuously into filtered index coordinates',
         'model':'frozen ResNet18 + motion + 10-frame Transformer', 'event_rate':rate,
         'target_profile':profile,'selection':'validation recall, weighted recall, precision, fewer predictions' if profile=='window_recall' else 'validation center F1 at ±3',
@@ -224,7 +229,7 @@ def train(dataset,output,weights,cache,epochs=20,seed=17,source='data/tenniset_d
         winner=max(candidates,key=key)
         if best is None or key(winner)>key(best):
             best={**winner,'epoch':epoch}
-            torch.save({'model':model.state_dict(),'output_mode':'center20','motion':True,'width':model.width,
+            torch.save({'model':model.state_dict(),'output_mode':'center20','motion':True,'width':model.width,'input_recipe':input_recipe,
                         'event_rate':rate,'target_profile':profile,'weights_sha256':WEIGHTS_SHA256,**best},output/'model.pt')
         history.append({'epoch':epoch,'loss':float(np.mean(losses)),'validation':winner})
         write_json(output/'history.json',history)

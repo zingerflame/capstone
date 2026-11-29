@@ -1,0 +1,86 @@
+{
+  "checkpoint_sha256": "8a2598a2e4fc05ffd24cf3000641777f03208f1340db1cad63bab643ba54c430",
+  "epochs": 20,
+  "selected_epoch": 4,
+  "eligible_clips": 118,
+  "clip_splits": {
+    "train": 70,
+    "val": 24,
+    "test": 24
+  },
+  "filtered_frames": 9585,
+  "boxed_filtered_frames": 2599,
+  "baseline_window_metrics": {
+    "matched": 21,
+    "predicted": 34,
+    "truth": 24,
+    "precision": 0.6176470588235294,
+    "recall": 0.875,
+    "f1": 0.7241379310344828,
+    "weighted_precision": 0.4596233230134159,
+    "weighted_recall": 0.6511330409356725,
+    "mean_matched_credit": 0.7441520467836258,
+    "credit_sum": 15.62719298245614
+  },
+  "boxed_window_metrics": {
+    "matched": 20,
+    "predicted": 36,
+    "truth": 24,
+    "precision": 0.5555555555555556,
+    "recall": 0.8333333333333334,
+    "f1": 0.6666666666666666,
+    "weighted_precision": 0.42541423001949313,
+    "weighted_recall": 0.6381213450292397,
+    "mean_matched_credit": 0.7657456140350877,
+    "credit_sum": 15.314912280701753
+  },
+  "baseline_retained_fraction": 0.21185567010309278,
+  "boxed_retained_fraction": 0.22164948453608246,
+  "training_and_evaluation_seconds": 183.2029999999795,
+  "export_and_audit_seconds": 39.26600000006147,
+  "tracking_worker_seconds_sum": 2072.648999999743,
+  "tuning_counts": {
+    "train_windows": 175,
+    "train_unmatched": 93,
+    "train_matched": 82,
+    "validation_windows": 30,
+    "validation_unmatched": 24,
+    "validation_matched": 6,
+    "test_windows": 36,
+    "test_unmatched": 6,
+    "test_matched": 30
+  },
+  "distinct_targets": {
+    "train": 47,
+    "validation": 3,
+    "test": 16
+  },
+  "verification": {
+    "verified": true,
+    "assets": 2247,
+    "examples": 241,
+    "rows": {
+      "train": 82,
+      "validation": 6,
+      "test": 30
+    },
+    "test_requests": 36,
+    "frame_occurrences": 4820,
+    "boxed_frame_occurrences": 2671,
+    "cloud_validation_performed": false
+  },
+  "cloud_calls": 0,
+  "jsonl_sha256": {
+    "test-inputs.vertex.jsonl": "3df9a9583065f0efc1c65387cd0767f8cab3a27f54c6f41a89a2f64333371e88",
+    "test.vertex.jsonl": "ad21012bb5572f57c9878bdb02732cf29fdc7caabb3d09630c46ffbae78f6407",
+    "train.vertex.jsonl": "31d82a5856f6a5acfb20770edb3c334f739ae842ddc9e87ef1709c21e853ac4a",
+    "validation.vertex.jsonl": "a54f209836e4c00ac595b6843f0289a2c1cc11cbe9534c686ea7e9585a7ddce0"
+  },
+  "decision": "Keep prior selector as baseline: boxed input did not improve pilot event recall. New checkpoint and tuning exports remain separate.",
+  "limitations": [
+    "Reused development test, not an independent benchmark.",
+    "Only 4 validation reference events; VLM validation has 6 rows for 3 distinct targets.",
+    "No detector/ReID fine-tuning, new verified names, score OCR or cloud VLM tuning.",
+    "Boxing available on stable camera frames only; anonymous IDs do not establish player identity."
+  ]
+}
