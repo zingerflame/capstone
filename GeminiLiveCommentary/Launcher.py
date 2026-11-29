@@ -10,6 +10,27 @@ from gemini_speech import speak, DEFAULT_MODEL
 HERE=Path(__file__).resolve().parent
 
 
+def free_speech_controls(gr, text, prefix):
+    status_id=prefix+'-free-speech-status'
+    with gr.Row():
+        play=gr.Button('Read commentary aloud — free',variant='primary')
+        stop=gr.Button('Stop reading')
+        speed=gr.Slider(.75,1.5,value=1,step=.05,label='Reading speed')
+    gr.HTML(f'<div id="{status_id}" role="status" aria-live="polite">Ready. Uses your browser voice; no API key needed.</div>')
+    play.click(fn=None,inputs=[text,speed],outputs=[],queue=False,
+        js=(HERE/'free_speech.js').read_text(encoding='utf-8').replace('__STATUS_ID__',status_id))
+    stop.click(fn=None,inputs=[],outputs=[],queue=False,js="""() => {
+        const state = window.__sportsFreeSpeech;
+        if (state) {
+            state.cancelled = true;
+            const status = document.getElementById(state.statusId);
+            if (status) status.textContent = 'Stopped.';
+        }
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        return [];
+    }""")
+
+
 def build_app(research_root=''):
     os.environ.setdefault('GRADIO_ANALYTICS_ENABLED','False')
     import gradio as gr
@@ -40,8 +61,8 @@ def build_app(research_root=''):
         return context,text
 
     with gr.Blocks(title='Sports commentary pipeline demo') as app:
-        gr.Markdown('# Sports commentary demo\nOriginal selector → event interpretation → commentary → Gemini speech')
-        gr.Markdown('Cached replay is free. **Regenerate** and **Speak** make paid calls. Player names in recorded predictions may be wrong. Audio is generated on demand, not synchronized live narration.')
+        gr.Markdown('# Sports commentary demo\nOriginal selector → event interpretation → commentary → spoken commentary')
+        gr.Markdown('Cached replay and **Read commentary aloud — free** use no API credits. Fresh model generation and optional Gemini speech are paid. Player names in recorded predictions may be wrong. Speech is on demand, not synchronized live narration.')
         with gr.Accordion('Model settings',open=False):
             project=gr.Textbox(value='gen-lang-client-0084130013',label='Vertex project (tuned models)')
             vlm=gr.Textbox(value='projects/214431161041/locations/us/endpoints/4910225415601127424',label='Event VLM')
@@ -59,9 +80,11 @@ def build_app(research_root=''):
             events=gr.JSON(label='VLM events')
             transcript=gr.Textbox(label='Timestamped commentary',lines=5)
             spoken=gr.Textbox(label='Text to speak (editable)',lines=3)
-            say=gr.Button('Speak commentary with Gemini (paid)')
-            audio=gr.Audio(label='Generated commentary',type='filepath')
-            receipt=gr.JSON(label='Speech timing and usage')
+            free_speech_controls(gr,spoken,'tennis')
+            with gr.Accordion('Optional Gemini speech — paid',open=False):
+                say=gr.Button('Speak commentary with Gemini (paid)')
+                audio=gr.Audio(label='Generated commentary',type='filepath')
+                receipt=gr.JSON(label='Speech timing and usage')
             run.click(replay,[root,live,vlm,llm,project],[gallery,events,transcript,spoken,status],concurrency_limit=1)
             say.click(speech,[spoken,tts,voice],[audio,receipt],concurrency_limit=1)
         with gr.Tab('ESPN match clock'):
@@ -75,9 +98,11 @@ def build_app(research_root=''):
             context=gr.JSON(label='Relevant plays and score')
             espn_text=gr.Textbox(label='Play text preview / generated commentary',lines=5)
             narrate=gr.Button('Generate LLM commentary (one paid call)')
-            espn_say=gr.Button('Speak with Gemini (paid)')
-            espn_audio=gr.Audio(label='ESPN commentary audio',type='filepath')
-            espn_receipt=gr.JSON(label='Speech timing and usage')
+            free_speech_controls(gr,espn_text,'espn')
+            with gr.Accordion('Optional Gemini speech — paid',open=False):
+                espn_say=gr.Button('Speak with Gemini (paid)')
+                espn_audio=gr.Audio(label='ESPN commentary audio',type='filepath')
+                espn_receipt=gr.JSON(label='Speech timing and usage')
             retrieve.click(lookup,[sport,event,timestamp,live_espn],[context,espn_text])
             narrate.click(espn_commentary,[context,espn_llm,project],espn_text,concurrency_limit=1)
             espn_say.click(speech,[espn_text,tts,voice],[espn_audio,espn_receipt],concurrency_limit=1)
