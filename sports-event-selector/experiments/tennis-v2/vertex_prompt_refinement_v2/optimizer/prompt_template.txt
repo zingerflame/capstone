@@ -1,0 +1,12 @@
+{anchor}
+{label_1}
+{image_1} @@@image/jpeg
+{label_2}
+{image_2} @@@image/jpeg
+{label_3}
+{image_3} @@@image/jpeg
+{label_4}
+{image_4} @@@image/jpeg
+{label_5}
+{image_5} @@@image/jpeg
+Answer: {target}

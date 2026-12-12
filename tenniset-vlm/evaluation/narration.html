@@ -1,0 +1,67 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Model commentary audio</title>
+<h1>Model commentary audio</h1>
+<video id="clip" muted playsinline width="640" src="video"></video>
+<p><button id="run">Play clip with live Gemini commentary</button>
+<button id="save">Generate commentary MP3</button></p><pre id="log" aria-live="polite"></pre>
+<script>
+const clip=document.querySelector('#clip'), log=document.querySelector('#log');
+let busy=false;
+async function checked(url) {
+  const response=await fetch(url,{method:'POST'});
+  if(!response.ok) throw Error(url+' returned HTTP '+response.status+'; see terminal.');
+  return response;
+}
+save.onclick=async()=>{
+  save.disabled=true;
+  try {
+    const file=await (await checked('mp3')).blob();
+    const a=document.createElement('a'); a.href=URL.createObjectURL(file);
+    a.download='commentary.mp3'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+    log.textContent+='Downloaded '+file.size+' bytes.\n';
+  } catch(e){log.textContent+=e+'\n'} finally{save.disabled=false}
+};
+run.onclick=async()=>{
+  if(busy)return; busy=true;run.disabled=true;
+  const ctx=new AudioContext();
+  try {
+    await ctx.resume();
+    const cues=await (await fetch('cues')).json();
+    let next=0, tail=Promise.resolve(), end=0;
+    async function play(response,i,issued){
+      const reader=response.body.getReader(); let carry=null, first=true;
+      while(true){
+        const {done,value}=await reader.read(); if(done)break;
+        const bytes=new Uint8Array(value.length+(carry===null?0:1));
+        if(carry!==null)bytes[0]=carry;
+        bytes.set(value,carry===null?0:1);
+        carry=bytes.length%2?bytes[bytes.length-1]:null;
+        const count=Math.floor(bytes.length/2); if(!count)continue;
+        const buf=ctx.createBuffer(1,count,24000), samples=buf.getChannelData(0);
+        const view=new DataView(bytes.buffer);
+        for(let j=0;j<count;j++)samples[j]=view.getInt16(2*j,true)/32768;
+        const source=ctx.createBufferSource();source.buffer=buf;source.connect(ctx.destination);
+        const at=Math.max(end,ctx.currentTime+0.015);source.start(at);end=at+buf.duration;
+        if(first){log.textContent+='Cue '+i+' scheduled audible start '+(at-issued).toFixed(2)+' s after request\n';first=false}
+      }
+      if(carry!==null || first)throw Error('Incomplete PCM for cue '+i);
+    }
+    function dispatch(){
+      while(next<cues.length && cues[next].timestamp<=clip.currentTime){
+        const i=next++, issued=ctx.currentTime;
+        log.textContent+='Cue '+i+' at video '+clip.currentTime.toFixed(2)+' s\n';
+        const pending=checked('stream/'+i).then(response=>{
+          log.textContent+='Cue '+i+' first audio response '+(ctx.currentTime-issued).toFixed(2)+' s after request\n';
+          return {response};
+        }).catch(error=>({error}));
+        tail=tail.then(async()=>{const {response,error}=await pending;if(error)throw error;await play(response,i,issued)})
+          .catch(e=>{log.textContent+=e+'\n'});
+      }
+    }
+    clip.currentTime=0;await clip.play();
+    await new Promise((resolve,reject)=>{
+      function tick(){dispatch();if(clip.error)reject(Error('Video playback failed'));else if(clip.ended)resolve();else requestAnimationFrame(tick)}tick();
+    });
+    await tail;await new Promise(r=>setTimeout(r,Math.max(0,end-ctx.currentTime)*1000+100));
+  }catch(e){log.textContent+=e+'\n'}finally{await ctx.close();busy=false;run.disabled=false}
+};
+</script></html>

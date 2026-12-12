@@ -1,0 +1,193 @@
+{
+  "type": "object",
+  "properties": {
+    "scoreboard": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "type": "string",
+              "enum": [
+                "observed"
+              ]
+            },
+            "rows": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "label": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "sets": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "games": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "points": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "label",
+                  "sets",
+                  "games",
+                  "points"
+                ],
+                "additionalProperties": false
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "server_row": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "status",
+            "rows",
+            "server_row"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "type": "string",
+              "enum": [
+                "unreadable",
+                "absent"
+              ]
+            },
+            "rows": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "label": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "sets": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "games": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "points": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "label",
+                  "sets",
+                  "games",
+                  "points"
+                ],
+                "additionalProperties": false
+              },
+              "maxItems": 0
+            },
+            "server_row": {
+              "type": "null"
+            }
+          },
+          "required": [
+            "status",
+            "rows",
+            "server_row"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "event": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "action_base": {
+              "type": "string",
+              "enum": [
+                "serve",
+                "hit"
+              ]
+            },
+            "action_details": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "consequence": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "box_id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "name",
+            "action_base",
+            "action_details",
+            "consequence",
+            "box_id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "scoreboard",
+    "event"
+  ],
+  "additionalProperties": false
+}

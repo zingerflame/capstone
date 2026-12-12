@@ -1,0 +1,63 @@
+{
+  "V006": {
+    "league": "wta",
+    "date": "20120804",
+    "players": [
+      "Serena Williams",
+      "Maria Sharapova"
+    ],
+    "set_available_seconds": [
+      2847.68,
+      4803.24
+    ]
+  },
+  "V007": {
+    "league": "atp",
+    "date": "20120802",
+    "players": [
+      "Novak Djokovic",
+      "Jo-Wilfried Tsonga"
+    ],
+    "set_available_seconds": [
+      2506.36,
+      5404.44
+    ]
+  },
+  "V008": {
+    "league": "wta",
+    "date": "20120801",
+    "players": [
+      "Serena Williams",
+      "Vera Zvonareva"
+    ],
+    "set_available_seconds": [
+      1612.4,
+      3169.96
+    ]
+  },
+  "V009": {
+    "league": "atp",
+    "date": "20120803",
+    "players": [
+      "Roger Federer",
+      "Juan Martin del Potro"
+    ],
+    "set_available_seconds": [
+      2387.56,
+      6435.2,
+      16181.8
+    ]
+  },
+  "V010": {
+    "league": "wta",
+    "date": "20120803",
+    "players": [
+      "Serena Williams",
+      "Victoria Azarenka"
+    ],
+    "set_available_seconds": [
+      2098.72,
+      4283.44
+    ]
+  }
+}

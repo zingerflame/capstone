@@ -1,0 +1,13 @@
+torch>=2.6
+opencv-python-headless>=4.10
+numpy>=1.26
+pydantic>=2.10,<3
+gradio>=6,<7
+google-auth[requests]>=2.30
+google-cloud-texttospeech>=2.31
+pillow>=10
+jupyterlab>=4
+ipykernel>=6
+pytest>=8
+sounddevice; sys_platform != "win32"
+soundfile; sys_platform != "win32"
